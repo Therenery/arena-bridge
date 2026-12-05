@@ -1034,7 +1034,7 @@ async function askOnce(s, prompt, onDelta, ctx) {
     // 客户端已经断开（Ctrl-C）：任务没必要继续跑，占着全局队列
     if (aborted()) { throw Object.assign(new Error('aborted by client'), { aborted: true }); }
     const now = (await listStreams(c)) || [];
-    const cand = now.filter(x => /create-evaluation|create-chat|realtime|ai-proxy|\/api\/chat\/[^/]+\/events/.test(x.u) && (x.t >= sendTs - 1500 || pre.has(x.id)));
+    const cand = now.filter(x => /create-evaluation|post-to-evaluation|create-chat|realtime|ai-proxy|\/api\/chat\/[^/]+\/events/.test(x.u) && (x.t >= sendTs - 1500 || pre.has(x.id)));
     if (++tick % 30 === 0) log('poll', JSON.stringify({ cur: [...cursors], len: text.length, streams: now.length, done }));
     if (!cand.length) {
       if (await c.ev(VERIFY_JS)) throw needVerify(c);
@@ -2143,7 +2143,7 @@ async function waitConversation(c, maxMs) {
   const lim = maxMs || 25000;
   while (Date.now() - t0 < lim) {
     const u = String((await c.ev('location.href')) || '');
-    if (/\/agent\/[0-9a-f-]{8,}/i.test(u)) return true;
+    if (/\/agent\/[0-9a-f-]{8,}/i.test(u) || /\/c\/[0-9a-f-]{8,}/i.test(u)) return true;
     // 裸 /agent 或 /text/direct 表示这个标签页还没开过对话，本来就没有 id 可等；
     // 以前每条「新会话的第一问」都会在这里空转满 25 秒
     if (/^https:\/\/arena\.ai\/(agent|text\/direct)\/?(?:[?#].*)?$/i.test(u)) return false;
